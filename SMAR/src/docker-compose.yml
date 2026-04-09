@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  servidor:
+    build: .
+    image: jamileleticia/smar:vf
+    container_name: servidor_central
+    command: java Servidor
+    network_mode: "host"
+    profiles: ["infra"] # Rodar apenas no PC do servidor
+
+  sensor_temperatura:
+    image: jamileleticia/smar:vf
+    command: java SensorTemperatura
+    network_mode: "host"
+    profiles: ["sensores"]
+
+  sensor_fumaca:
+    image: jamileleticia/smar:vf
+    command: java SensorFumaca
+    network_mode: "host"
+    profiles: ["sensores"]
+
+  sensor_presenca:
+    image: jamileleticia/smar:vf
+    command: java SensorPresenca
+    network_mode: "host"
+    profiles: ["sensores"]
+
+  atuador_lampada:
+    image: jamileleticia/smar:vf
+    command: java Lampada
+    network_mode: "host"
+    profiles: ["atuadores"]
+
+  atuador_alarme:
+    image: jamileleticia/smar:vf
+    command: java Alarme
+    network_mode: "host"
+    profiles: ["atuadores"]
+
+  atuador_ar_condicionado:
+    image: jamileleticia/smar:vf
+    command: java ArCondicionado
+    network_mode: "host"
+    profiles: ["atuadores"]
+
+  atuador_fechadura:
+    image: jamileleticia/smar:vf
+    command: java Fechadura
+    network_mode: "host"
+    profiles: ["atuadores"]
+
+  usuario:
+    image: jamileleticia/smar:vf
+    command: java InterfaceCliente
+    network_mode: "host"
+    stdin_open: true
+    tty: true
+    profiles: ["cliente"]
