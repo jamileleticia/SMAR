@@ -14,18 +14,23 @@ A solução suporta diferentes perfis de tráfego, utilizando protocolos especí
 
 ---
 
-## 📁 Estrutura de Diretórios e Pacotes
-O projeto foi desenvolvido em Java padrão, sem frameworks externos de mensageria, conforme as restrições do problema.
+## 📁 Estrutura de Diretórios
+O projeto está organizado dentro do diretório principal SMAR, com a lógica centralizada na pasta src:
 
-*   **Raiz do Projeto:**
-    *   `Servidor.java`: Central de monitoramento e automação.
-    *   `GerenciadorConexao.java`: Thread responsável pelas conexões TCP dos clientes/atuadores.
-    *   `ReceptorUDP.java`: Thread responsável por ouvir os dados dos sensores via UDP.
-    *   `IPServidor.java`: Classe utilitária para descoberta automática de IP (UDP Broadcast).
-    *   `InterfaceCliente.java`: Interface iterativa para o usuário final.
-    *   **Sensores (Emuladores):** `SensorTemperatura.java`, `SensorPresenca.java`, `SensorFumaca.java`.
-    *   **Atuadores (Emuladores):** `Lampada.java`, `ArCondicionado.java`, `Fechadura.java`, `Alarme.java`.
-    *   **Infraestrutura:** `Dockerfile` e `docker-compose.yml`.
+*   `/src` **(Diretório Principal de Código e Infra):**
+    *   **Arquivos Java:** Todos os emuladores de sensores, atuadores e o servidor encontram-se neste diretório no default package para facilitar a compilação via Docker.
+    *   **`Dockerfile:`** Define o ambiente baseado no **JDK 17 (Eclipse Temurin)** e realiza a compilação automática de todos os fontes `.java` para o diretório de execução do contêiner.
+    *   **`docker-compose.yml:`** Orquestrador que define os serviços, nomes de imagens e perfis de rede.
+   
+---
+
+### 🧩 Descrição dos Componentes (em `/src`)
+
+*   **Servidor:** `Servidor.java`, `GerenciadorConexao.java` e `ReceptorUDP.java`. São responsáveis por centralizar a lógica, gerenciar as conexões TCP/UDP e executar as regras de automação.
+*   **Descoberta:** `IPServidor.java`. Implementa o serviço de *Discovery* via UDP Broadcast, permitindo que os dispositivos localizem o servidor na rede sem configuração manual.
+*   **Sensores (Emuladores):** `SensorTemperatura.java`, `SensorPresenca.java` e `SensorFumaca.java`. Simulam a coleta de dados do ambiente e enviam telemetria via UDP.
+*   **Atuadores (Emuladores):** `Lampada.java`, `ArCondicionado.java`, `Fechadura.java` e `Alarme.java`. Recebem comandos de controle via TCP e alteram seu estado físico simulado.
+*   **Aplicação:** `InterfaceCliente.java`. Interface interativa que permite ao usuário monitorar os sensores em tempo real e enviar comandos manuais aos atuadores.
 
 ---
 
@@ -37,27 +42,24 @@ O projeto foi desenvolvido em Java padrão, sem frameworks externos de mensageri
 ---
 
 ## 🚀 Como Executar
-Devido à necessidade de interatividade da interface do usuário e para evitar condições de corrida na rede, os serviços devem ser iniciados sequencialmente.
+Devido à necessidade de interatividade da interface do usuário e para evitar condições de corrida na rede, os serviços devem ser iniciados sequencialmente. Esta ordem é fundamental para garantir o sucesso do mecanismo de Service Discovery, pois uma inicialização simultânea pode fazer com que sensores e atuadores tentem localizar o servidor via UDP Broadcast antes que o serviço de anúncio de IP esteja totalmente operacional, resultando em falhas de conexão.
 
-### 1. Build da Imagem Local
+### 1. Navegue até o diretório dos arquivos
+No terminal, acesse a pasta src localizada dentro do diretório principal do projeto:
+```bash
+cd "/caminho/para/pasta/SMAR/src"
+```
+
+### 2. Build da Imagem Local
 O Docker irá compilar os fontes Java e configurar o ambiente. Como a instrução de compilação está vinculada ao serviço do servidor, execute:
 ```bash
 docker-compose build servidor
 ```
 
-### 2. Iniciar o Servidor Central
+### 3. Iniciar o Servidor Central
 Abra um terminal dedicado e execute:
 ```bash
 docker-compose run --rm servidor
-```
-
-### 3. Iniciar os Atuadores
-Abra novos terminais para cada atuador que deseja simular:
-```bash
-docker-compose run --rm atuador_lampada
-docker-compose run --rm atuador_ar_condicionado
-docker-compose run --rm atuador_fechadura
-docker-compose run --rm atuador_alarme
 ```
 
 ### 4. Iniciar os Sensores
@@ -68,7 +70,16 @@ docker-compose run --rm sensor_presenca
 docker-compose run --rm sensor_fumaca
 ```
 
-### 5. Iniciar a Interface do Usuário (Cliente)
+### 5. Iniciar os Atuadores
+Abra novos terminais para cada atuador que deseja simular:
+```bash
+docker-compose run --rm atuador_lampada
+docker-compose run --rm atuador_ar_condicionado
+docker-compose run --rm atuador_fechadura
+docker-compose run --rm atuador_alarme
+```
+
+### 6. Iniciar a Interface do Usuário (Cliente)
 Para monitorar em tempo real e enviar comandos manuais:
 ```bash
 docker-compose run --rm usuario
